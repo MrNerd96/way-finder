@@ -155,6 +155,15 @@ button { font: inherit; cursor: pointer; border-radius: 10px; border: none; }
 .wayFab .ico { font-size: 1.25rem; line-height: 1; }
 .wayFab b { font-size: .92rem; font-weight: 700; color: var(--green); }
 
+/* Who is walking, above the way they are going: the two belong together and
+   a phone has no room for them side by side. Quieter than the way button --
+   it is set once by the few people it is for, where the way up is changed
+   mid-walk by anybody. */
+.whoFab { bottom: 64px; border-color: var(--line); }
+.whoFab b { color: var(--muted); font-weight: 600; }
+.whoFab.staff { border-color: var(--route); }
+.whoFab.staff b { color: var(--route); }
+
 /* In survey mode the map is a drawing board and this is not part of it. */
 body[data-mode="survey"] .wayFab { display: none; }
 
