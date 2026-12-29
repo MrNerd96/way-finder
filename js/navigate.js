@@ -152,17 +152,26 @@ var Nav = (function () {
   var path = null, steps = null, idx = 0;
 
   /* How the patient will change floors. Each choice is the ways up it will
-     accept: the lift, the stairs, or anything step-free. Each one names the
-     way it is called after -- a null here would mean "no restriction", and
-     since a lift costs a tenth of what a staircase does per floor, every
-     route under it would come back by lift and the switch would look broken.
+     accept: the lift, the stairs, or the ramp. Each one names the way it is
+     called after -- a null here would mean "no restriction", and since a lift
+     costs a tenth of what a staircase does per floor, every route under it
+     would come back by lift and the switch would look broken.
+
+     The third one used to be Wheelchair and meant step-free, lift or ramp
+     whichever was shorter -- which in practice was always the lift, so it
+     never once sent anybody up the ramp. Naming it after the ramp says what
+     it does. A wheelchair user still has two step-free ways up, and now picks
+     between them rather than being given one.
+
      Remembered once set, because someone who travels one of these ways
-     travels it every visit and should not have to say so twice. */
+     travels it every visit and should not have to say so twice. A setting
+     saved as the old 'chair' is not one of these three, so loadWay drops it
+     back to the lift: still step-free, and the shorter of the two. */
   var WAY_KEY = 'wayfinder-way';
   var WAYS = [
     { id: 'lift',  icon: '🛗', allow: { lift: true } },
     { id: 'steps', icon: '🪜', allow: { stair: true } },
-    { id: 'chair', icon: '♿', allow: { lift: true, ramp: true } }
+    { id: 'ramp',  icon: '♿', allow: { ramp: true } }
   ];
   var way = 'lift';
   var wayDenied = false;          // asked one way, and there was no route that way
