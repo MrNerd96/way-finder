@@ -3,7 +3,7 @@ var App = (function () {
   /* Printed to the console on every load. If the page is not behaving the way
      the code on disk says it should, check this first — a stale service worker
      cache is the usual culprit, and a hard reload clears it. */
-  var BUILD = '2026-12-29 · the speaker is a switch: every step reads itself (v77)';
+  var BUILD = '2026-12-29 · changing language rewrites the directions (v78)';
 
   var LANG_KEY = 'wayfinder-lang';
   var OLD_LANG_KEY = 'aiims-nav-lang';    // read once, for sessions saved before the rename
@@ -160,6 +160,9 @@ var App = (function () {
       langSel.addEventListener('change', function () {
         I18N.set(langSel.value);
         try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+        // A route on screen was written in the old language and has to be
+        // written again; setMode only redraws, which would redraw it as it was.
+        Nav.relabel();
         setMode(mode);
       });
       try {
