@@ -152,13 +152,16 @@ var Nav = (function () {
   var path = null, steps = null, idx = 0;
 
   /* How the patient will change floors. Each choice is the ways up it will
-     accept, widest last: the lift alone, anything step-free, or anything at
-     all. Remembered once set, because someone who travels one of these ways
+     accept: the lift, the stairs, or anything step-free. Each one names the
+     way it is called after -- a null here would mean "no restriction", and
+     since a lift costs a tenth of what a staircase does per floor, every
+     route under it would come back by lift and the switch would look broken.
+     Remembered once set, because someone who travels one of these ways
      travels it every visit and should not have to say so twice. */
   var WAY_KEY = 'wayfinder-way';
   var WAYS = [
     { id: 'lift',  icon: '🛗', allow: { lift: true } },
-    { id: 'steps', icon: '🪜', allow: null },
+    { id: 'steps', icon: '🪜', allow: { stair: true } },
     { id: 'chair', icon: '♿', allow: { lift: true, ramp: true } }
   ];
   var way = 'lift';
