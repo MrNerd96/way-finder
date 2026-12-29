@@ -604,6 +604,28 @@ var Nav = (function () {
       syncWayBtn();
       Picker.init();
     },
+    /* Say the walk again in the language just chosen.
+
+       A card carries its words, not its keys: Graph.directions resolves every
+       phrase through I18N once, when the route is worked out, and stores the
+       finished sentence on the step. Re-drawing the sheet therefore redraws
+       the same old sentences, which is why switching language mid-route left
+       the directions in the language they were planned in.
+
+       The path has not changed, so building the cards again off the same path
+       gives the same cards with new words, and their place in the walk is
+       untouched. */
+    relabel: function () {
+      if (!path || !steps || !steps.length) return;
+      var at = idx;
+      steps = Graph.directions(b(), path, destService);
+      idx = Math.min(at, steps.length - 1);
+      render();
+      // With the voice on, the step they are standing on says itself again in
+      // the new language, rather than waiting for the next turn to change.
+      if (speakOn) speakCurrent();
+    },
+
     render: render,
     reset: reset,
     clearAll: clearAll,

@@ -9,22 +9,22 @@
    Bump CACHE, and the ?v= stamps in index.html, whenever the code changes. The
    stamps are what actually defeat a browser's own HTTP cache — no-store headers
    only help for files it bothers to re-request. */
-var CACHE = 'wayfinder-v77';
+var CACHE = 'wayfinder-v78';
 var NET_TIMEOUT_MS = 2500;   // how long to wait before falling back to cache
 
 var SHELL = [
   './',
   'index.html',
-  'css/app.css?v=77',
-  'js/i18n.js?v=77',
-  'js/data.js?v=77',
-  'js/detected.js?v=77',
-  'js/store.js?v=77',
-  'js/graph.js?v=77',
-  'js/mapview.js?v=77',
-  'js/navigate.js?v=77',
-  'js/survey.js?v=77',
-  'js/app.js?v=77',
+  'css/app.css?v=78',
+  'js/i18n.js?v=78',
+  'js/data.js?v=78',
+  'js/detected.js?v=78',
+  'js/store.js?v=78',
+  'js/graph.js?v=78',
+  'js/mapview.js?v=78',
+  'js/navigate.js?v=78',
+  'js/survey.js?v=78',
+  'js/app.js?v=78',
   'assets/plans/ipd-g.jpg',
   'assets/plans/opd-g.jpg',
   'assets/plans/opd-f1.jpg',
