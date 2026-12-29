@@ -223,6 +223,15 @@ body[data-mode="survey"] .wayFab { display: none; }
 .stepBody { flex: 1; min-width: 0; }
 .stepBody h3 { margin: 0 0 4px; font-size: 1.55rem; line-height: 1.15; }
 .stepBody p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.35; }
+/* Beside the instruction rather than between Back and Next, so the two
+   buttons everybody presses keep their full width. A full tap target: the
+   people this is for are the least able to hit a small one. */
+.speakBtn {
+  flex: none; width: 48px; height: 48px; align-self: center;
+  background: #eef2f0; border: 1px solid var(--line); border-radius: 50%;
+  font-size: 1.35rem; line-height: 1; color: var(--ink);
+}
+.speakBtn.speaking { background: var(--route); border-color: var(--route); }
 .stepMeta { margin-top: 6px; font-size: .95rem; font-weight: 700; color: var(--ink); }
 .progress { display: flex; gap: 4px; margin: 12px 0 10px; }
 .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }

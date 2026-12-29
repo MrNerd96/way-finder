@@ -41,6 +41,7 @@ var I18N = (function () {
       way_lift: 'Lift',
       way_ramp: 'Ramp',
       nowBy: 'Now by {}',
+      readAloud: 'Read this step out loud',
       way_steps: 'Steps',
       noSuchWay: 'No route that way. This is the only way there.',
       rampUp: 'Go UP the RAMP',
@@ -98,6 +99,7 @@ var I18N = (function () {
       way_lift: 'లిఫ్ట్',
       way_ramp: 'ర్యాంప్',
       nowBy: 'ఇప్పుడు {} ద్వారా',
+      readAloud: 'ఈ అడుగును చదివి వినిపించు',
       way_steps: 'మెట్లు',
       noSuchWay: 'ఆ దారి లేదు. ఉన్నది ఇదొక్కటే.',
       rampUp: 'ర్యాంప్ మీద పైకి వెళ్లండి',
@@ -155,6 +157,7 @@ var I18N = (function () {
       way_lift: 'लिफ्ट',
       way_ramp: 'रैंप',
       nowBy: 'अब {} से',
+      readAloud: 'यह कदम पढ़कर सुनाएँ',
       way_steps: 'सीढ़ी',
       noSuchWay: 'वह रास्ता नहीं है. यही एक रास्ता है.',
       rampUp: 'रैंप से ऊपर जाइए',
@@ -184,6 +187,11 @@ var I18N = (function () {
 
   var current = 'en';
 
+  /* Which voice to ask the phone for when a step is read out. Only a hint --
+     most of these phones have an English voice and no other, so a missing one
+     falls back rather than failing silently. */
+  var SPEECH = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
+
   return {
     langs: ['en', 'te', 'hi'],
     get: function () { return current; },
@@ -194,6 +202,8 @@ var I18N = (function () {
     },
     /* Templates carry a {} where the landmark goes, because the preposition
        comes before the noun in English and after it in Telugu and Hindi. */
+    speechLang: function () { return SPEECH[current] || 'en-IN'; },
+
     fill: function (key, value) {
       var pack = STR[current] || STR.en;
       var tpl = pack[key] !== undefined ? pack[key] : (STR.en[key] || '{}');

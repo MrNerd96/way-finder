@@ -334,6 +334,7 @@ var Nav = (function () {
   }
 
   function showStep(fresh) {
+    stopSpeaking();        // do not read one card over the top of another
     var step = steps[idx];
     // A new route points the map the way the walk starts, so the patient is at
     // the bottom of it looking forward. Stepping through does not keep turning
@@ -347,6 +348,85 @@ var Nav = (function () {
     // A view they set themselves is left alone unless this is a new route or
     // the walk has just moved to another floor.
     requestAnimationFrame(function () { MapView.fitRoute(fresh || moved); });
+  }
+
+  /* ---------- reading a step out loud ----------
+
+     A speaker on the step card, for somebody who cannot read the screen: one
+     press and the instruction is spoken. It is a press, not automatic, so it
+     never talks over anybody.
+
+     This button was here once and was taken out for being in the way -- it sat
+     between Back and Next and took a fifth of the row from the two buttons
+     everybody presses. That was the right call for the button it was and the
+     wrong call for the people who needed it. It is back beside the
+     instruction instead, where it costs Back and Next nothing.
+
+     The other reason it went was that these phones mostly carry an English
+     voice and no other, so Telugu and Hindi went unspoken. That part is still
+     true and cannot be fixed from here: the phone is asked for a voice in the
+     chosen language, and where there is none it reads in whatever voice it
+     has rather than staying silent. Where the phone cannot speak at all the
+     button is not drawn, so nobody presses a dead control. */
+
+  var speakBtn = null;
+
+  function canSpeak() {
+    return typeof window !== 'undefined' &&
+           'speechSynthesis' in window &&
+           typeof window.SpeechSynthesisUtterance === 'function';
+  }
+
+  function voiceFor(lang) {
+    var want = String(lang || '').toLowerCase();
+    var voices = [];
+    try { voices = speechSynthesis.getVoices() || []; } catch (e) { return null; }
+    // getVoices is empty until the phone has loaded them, which is fine --
+    // with no voice named, it uses its default for the language.
+    var exact = null, base = null, head = want.split('-')[0];
+    for (var i = 0; i < voices.length; i++) {
+      var vl = String(voices[i].lang || '').toLowerCase().replace('_', '-');
+      if (vl === want && !exact) exact = voices[i];
+      if (vl.indexOf(head) === 0 && !base) base = voices[i];
+    }
+    return exact || base || null;
+  }
+
+  function markSpeaking(on) {
+    if (!speakBtn) return;
+    speakBtn.classList.toggle('speaking', !!on);
+  }
+
+  function stopSpeaking() {
+    if (!canSpeak()) return;
+    try { speechSynthesis.cancel(); } catch (e) { /* nothing to stop */ }
+    markSpeaking(false);
+  }
+
+  function speakCurrent() {
+    if (!steps || !steps[idx] || !canSpeak()) return;
+    var s = steps[idx];
+    var text = [s.title, s.meta, s.detail].filter(Boolean).join('. ');
+    if (!text) return;
+    var talking = false;
+    try { talking = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {}
+    stopSpeaking();
+    // Pressing it again stops it. Somebody who cannot see the screen should
+    // not have to sit through a sentence they have already heard.
+    if (talking) return;
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = I18N.speechLang();
+      var v = voiceFor(u.lang);
+      if (v) u.voice = v;
+      u.rate = 0.92;
+      u.onend = function () { markSpeaking(false); };
+      u.onerror = function () { markSpeaking(false); };
+      speechSynthesis.speak(u);
+      markSpeaking(true);
+    } catch (err) {
+      markSpeaking(false);       // no voices installed; the text is on screen
+    }
   }
 
   /* ---------- rendering ---------- */
@@ -456,6 +536,17 @@ var Nav = (function () {
       body.appendChild(meta);
     }
     card.appendChild(arrow); card.appendChild(body);
+    speakBtn = null;
+    if (canSpeak()) {
+      speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'speakBtn';
+      speakBtn.textContent = '🔊';
+      speakBtn.title = I18N.t('readAloud');
+      speakBtn.setAttribute('aria-label', I18N.t('readAloud'));
+      speakBtn.addEventListener('click', speakCurrent);
+      card.appendChild(speakBtn);
+    }
     sheet.appendChild(card);
 
     var bar = document.createElement('div');
