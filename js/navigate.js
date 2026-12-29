@@ -193,12 +193,62 @@ var Nav = (function () {
   }
 
   function setWay(id) {
+    if (wayOf(id).id === way) return;
     way = wayOf(id).id;
     try { localStorage.setItem(WAY_KEY, way); } catch (e) {}
     syncWayBtn();
     // A route already on screen was worked out under the old answer, so it is
     // no longer the answer to the question being asked.
-    if (steps && steps.length) computeRoute();
+    if (!(steps && steps.length)) return;
+    var note = rerouteFromHere();
+    if (note === null) computeRoute();      // still at the start: plan the whole walk
+    else if (note) App.toast(note);
+  }
+
+  /* Switching the way up partway along used to start the walk again from its
+     first card, which is no use to somebody already standing in a corridor
+     halfway down it: they would be told to go back to the room they set off
+     from. The app cannot know where they are, so the card they are looking at
+     is the best stand-in -- plan the rest of the walk from the point that card
+     ends at, keep the part already walked on the front of it, and leave them
+     on the card covering where they stand, so the numbering runs on instead of
+     dropping back to one.
+
+     Returns the line to flash up, or null to say it did nothing and the whole
+     walk should be planned again. */
+  function rerouteFromHere() {
+    var here = steps[idx] ? steps[idx].seg : 0;
+    if (!here) return null;                        // on the first card: nothing walked yet
+    var nowBy = I18N.fill('nowBy', I18N.t('way_' + way));
+    if (here >= path.length - 1) return nowBy;     // on the arrival card: nothing left to plan
+
+    var allow = wayOf(way).allow;
+    var tail = Graph.route(b(), path[here].id, destId, { allow: allow });
+    var denied = false;
+    if (!tail && allow) {
+      // Same bargain as at the start: show the one way on there is, and say
+      // plainly that it is not the way they just asked for.
+      tail = Graph.route(b(), path[here].id, destId);
+      denied = !!tail;
+    }
+    if (!tail) return nowBy;                       // no way on at all; leave the walk alone
+
+    path = path.slice(0, here).concat(tail);
+    wayDenied = denied;
+    steps = Graph.directions(b(), path, destService);
+    /* Which card they are now standing on. A straight run and the turn at the
+       end of it carry the same path index -- the run finishes where the turn
+       happens -- so "the first card at or past here" lands on the run, and
+       they get told to walk a stretch they have just walked. A run ending at
+       or before where they stand is behind them; a turn, a lift or an arrival
+       AT where they stand is the next thing they do. */
+    idx = steps.length - 1;
+    for (var i = 0; i < steps.length; i++) {
+      var ahead = steps[i].kind === 'straight' ? steps[i].seg > here : steps[i].seg >= here;
+      if (ahead) { idx = i; break; }
+    }
+    showStep();
+    return denied ? I18N.t('noSuchWay') : nowBy;
   }
 
   /* The way up rides on the map rather than in the sheet: it is one tap, it is
