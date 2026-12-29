@@ -709,7 +709,8 @@ var MapView = (function () {
       if (ids.length === 2) {
         drag = null;
         gesture = { pinch: true, d0: pointerDistance(),
-                    a0: pointerAngle(), rot0: rot, twisting: false };
+                    a0: pointerAngle(), rot0: rot, twisting: false,
+                    mid: pointerMid(), n: ids.length };
         return;
       }
       // Let the survey tools claim this press: move a point, resize a room box,
@@ -730,6 +731,31 @@ var MapView = (function () {
       var ids = Object.keys(pointers);
       if (ids.length >= 2 && gesture && gesture.pinch) {
         var mid = pointerMid();
+        /* Two fingers sliding together carry the map with them.
+
+           Pinching holds the point between the fingers still while the scale
+           changes, and twisting holds it still while the angle changes --
+           both anchor on that point, and neither moves it. So a whole hand
+           sliding across the glass did nothing: the distance and the angle
+           were unchanged, and nothing was watching the point itself travel.
+           One finger panned and two did not, which is backwards from every
+           other map.
+
+           Counted only while the same number of fingers is down: a second or
+           third landing moves the midpoint a long way at once, and that jump
+           is not a drag. */
+        if (gesture.mid && gesture.n === ids.length) {
+          var mdx = mid.x - gesture.mid.x, mdy = mid.y - gesture.mid.y;
+          if (mdx || mdy) {
+            framing = null;
+            vb.x -= mdx * unit();
+            vb.y -= mdy * unit();
+            applyViewBox();
+          }
+        }
+        gesture.mid = mid;
+        gesture.n = ids.length;
+
         var d = pointerDistance();
         if (d > 0 && gesture.d0 > 0) {
           var u = toUser(mid.x, mid.y);
