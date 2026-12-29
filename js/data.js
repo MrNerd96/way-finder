@@ -31,8 +31,10 @@
    patients', the north-east 8-10 m against 22-28, so those two are staff.
    The two in the east block are 3-4 m from the patient lifts against 26-44,
    so they are the patients'. The south-west stair is near neither -- 48 m
-   from the patient lifts, 59 m from the staff ones -- and is left
-   unrestricted, which is the side that denies nobody.
+   from the patient lifts, 59 m from the staff ones -- and is a staff stair
+   because the hospital says so, not because the measuring said so. That
+   leaves patients the two east block stairs, which run the full height of
+   the building and reach everything between them.
    Survey mode can read this back in through Import. */
 var APP_TITLE = "Way Finder";
 
