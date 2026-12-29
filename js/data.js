@@ -144,7 +144,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.05926972520537477,
-      "h": 0.058974290610689484
+      "h": 0.058974290610689484,
+      "staff": true
     },
     {
       "id": "f1-stair-e",
@@ -272,7 +273,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.07503547568073884,
-      "h": 0.06513189411689946
+      "h": 0.06513189411689946,
+      "staff": true
     },
     {
       "id": "f2-stair-e",
@@ -4577,7 +4579,8 @@ var SEED_BUILDING = {
       "w": 0.07710910834490756,
       "h": 0.06484473864060136,
       "room": "",
-      "landmark": ""
+      "landmark": "",
+      "staff": true
     },
     {
       "id": "f3-stair-e",
@@ -6561,7 +6564,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.0489280053549066,
-      "h": 0.0548772413928893
+      "h": 0.0548772413928893,
+      "staff": true
     },
     {
       "id": "g-stair-e",
@@ -9027,7 +9031,8 @@ var SEED_BUILDING = {
       "w": 0.08220583064208052,
       "h": 0.07161971011707391,
       "canStart": true,
-      "shaft": "opd-stair-sw"
+      "shaft": "opd-stair-sw",
+      "staff": true
     },
     {
       "id": "p-226",
