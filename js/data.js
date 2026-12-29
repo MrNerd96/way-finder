@@ -26,6 +26,15 @@
    people to ride: they are the service lifts, for trolleys and goods, and no
    route uses them -- staff included. They keep the staff mark as well, so
    they could never read as a patient lift if the service gate ever went.
+   The staircases are split the same way, by which lifts they stand beside:
+   the north-west stair is 3-5 m from the staff lifts and 43-55 m from the
+   patients', the north-east 8-10 m against 22-28, so those two are staff.
+   The two in the east block are 3-4 m from the patient lifts against 26-44,
+   so they are the patients'. The south-west stair is near neither -- 48 m
+   from the patient lifts, 59 m from the staff ones -- and is a staff stair
+   because the hospital says so, not because the measuring said so. That
+   leaves patients the two east block stairs, which run the full height of
+   the building and reach everything between them.
    Survey mode can read this back in through Import. */
 var APP_TITLE = "Way Finder";
 
@@ -107,7 +116,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.05210361840681438,
-      "h": 0.05829316278083102
+      "h": 0.05829316278083102,
+      "staff": true
     },
     {
       "id": "f1-stair-ne",
@@ -121,7 +131,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.05421718689959909,
-      "h": 0.05925240089961162
+      "h": 0.05925240089961162,
+      "staff": true
     },
     {
       "id": "f1-stair-sw",
@@ -135,7 +146,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.05926972520537477,
-      "h": 0.058974290610689484
+      "h": 0.058974290610689484,
+      "staff": true
     },
     {
       "id": "f1-stair-e",
@@ -233,7 +245,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.06888589335968406,
-      "h": 0.06870716564968415
+      "h": 0.06870716564968415,
+      "staff": true
     },
     {
       "id": "f2-stair-ne",
@@ -247,7 +260,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.0687579016902572,
-      "h": 0.07486076906232156
+      "h": 0.07486076906232156,
+      "staff": true
     },
     {
       "id": "f2-stair-sw",
@@ -261,7 +275,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.07503547568073884,
-      "h": 0.06513189411689946
+      "h": 0.06513189411689946,
+      "staff": true
     },
     {
       "id": "f2-stair-e",
@@ -1343,7 +1358,8 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "",
       "shaft": "opd-stair-nw",
-      "canStart": true
+      "canStart": true,
+      "staff": true
     },
     {
       "id": "r-75",
@@ -4534,7 +4550,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.06900240821426212,
-      "h": 0.07174267530555478
+      "h": 0.07174267530555478,
+      "staff": true
     },
     {
       "id": "f3-stair-ne",
@@ -4548,7 +4565,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.06647619010113925,
-      "h": 0.07411347570370552
+      "h": 0.07411347570370552,
+      "staff": true
     },
     {
       "id": "f3-stair-sw",
@@ -4563,7 +4581,8 @@ var SEED_BUILDING = {
       "w": 0.07710910834490756,
       "h": 0.06484473864060136,
       "room": "",
-      "landmark": ""
+      "landmark": "",
+      "staff": true
     },
     {
       "id": "f3-stair-e",
@@ -6517,7 +6536,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.052036167959140456,
-      "h": 0.05957180207650439
+      "h": 0.05957180207650439,
+      "staff": true
     },
     {
       "id": "g-stair-ne",
@@ -6531,7 +6551,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.053724792212742956,
-      "h": 0.06134899327280424
+      "h": 0.06134899327280424,
+      "staff": true
     },
     {
       "id": "g-stair-sw",
@@ -6545,7 +6566,8 @@ var SEED_BUILDING = {
       "seed": true,
       "aliases": [],
       "w": 0.0489280053549066,
-      "h": 0.0548772413928893
+      "h": 0.0548772413928893,
+      "staff": true
     },
     {
       "id": "g-stair-e",
@@ -8084,7 +8106,8 @@ var SEED_BUILDING = {
       "h": 0.072244141104524,
       "room": "",
       "shaft": "opd-stair-ne",
-      "canStart": true
+      "canStart": true,
+      "staff": true
     },
     {
       "id": "p-131",
@@ -9010,7 +9033,8 @@ var SEED_BUILDING = {
       "w": 0.08220583064208052,
       "h": 0.07161971011707391,
       "canStart": true,
-      "shaft": "opd-stair-sw"
+      "shaft": "opd-stair-sw",
+      "staff": true
     },
     {
       "id": "p-226",
