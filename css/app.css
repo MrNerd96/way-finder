@@ -231,7 +231,7 @@ body[data-mode="survey"] .wayFab { display: none; }
   background: #eef2f0; border: 1px solid var(--line); border-radius: 50%;
   font-size: 1.35rem; line-height: 1; color: var(--ink);
 }
-.speakBtn.speaking { background: var(--route); border-color: var(--route); }
+.speakBtn.on { background: var(--route); border-color: var(--route); }
 .stepMeta { margin-top: 6px; font-size: .95rem; font-weight: 700; color: var(--ink); }
 .progress { display: flex; gap: 4px; margin: 12px 0 10px; }
 .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
