@@ -119,6 +119,10 @@ var Graph = (function () {
           var fa = floorOf(building, a.floor), fb = floorOf(building, b.floor);
           if (!fa || !fb) continue;
           if (allow && !allow[verticalKind(a, b)]) continue;
+          /* A service lift is for trolleys and goods. Nobody is routed
+             through one, staff included, so this gate comes first and takes
+             no account of who is walking. */
+          if (a.service || b.service) continue;
           /* A lift marked staff is the hospital's, not the public's. Patients
              are never routed through one -- which is the default, so somebody
              who has set nothing is never sent to a door that will not open

@@ -22,6 +22,10 @@
    the numbering, and it agrees with the geometry on every floor: no lift
    marked for patients sits in the north bank, and none marked staff sits in
    the east.
+   The pair by the north-east stair carry no number because they are not for
+   people to ride: they are the service lifts, for trolleys and goods, and no
+   route uses them -- staff included. They keep the staff mark as well, so
+   they could never read as a patient lift if the service gate ever went.
    Survey mode can read this back in through Import. */
 var APP_TITLE = "Way Finder";
 
@@ -393,7 +397,8 @@ var SEED_BUILDING = {
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
       "canStart": true,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-2",
@@ -408,7 +413,8 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "",
       "shaft": "",
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-3",
@@ -2618,7 +2624,8 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "",
       "shaft": "",
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-173",
@@ -2664,7 +2671,8 @@ var SEED_BUILDING = {
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
       "canStart": true,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-176",
@@ -3541,7 +3549,8 @@ var SEED_BUILDING = {
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
       "canStart": true,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-241",
@@ -3587,7 +3596,8 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "",
       "shaft": "",
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-244",
@@ -6824,7 +6834,8 @@ var SEED_BUILDING = {
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
       "canStart": true,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-366",
@@ -7801,7 +7812,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.03430655384630832,
       "h": 0.028453373494499924,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "p-112",
@@ -7816,7 +7828,8 @@ var SEED_BUILDING = {
       "h": 0.028784891492323703,
       "shaft": "opd-lift-ne",
       "canStart": true,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "p-113",
@@ -7956,7 +7969,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.02688832801216201,
       "h": 0.02419200858391965,
-      "staff": true
+      "staff": true,
+      "service": true
     },
     {
       "id": "p-123",
