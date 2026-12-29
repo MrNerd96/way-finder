@@ -348,13 +348,21 @@ var Nav = (function () {
     // A view they set themselves is left alone unless this is a new route or
     // the walk has just moved to another floor.
     requestAnimationFrame(function () { MapView.fitRoute(fresh || moved); });
+    // With the voice on, every card speaks itself as it arrives -- that is
+    // the whole point of the switch.
+    if (speakOn) speakCurrent();
   }
 
   /* ---------- reading a step out loud ----------
 
-     A speaker on the step card, for somebody who cannot read the screen: one
-     press and the instruction is spoken. It is a press, not automatic, so it
-     never talks over anybody.
+     A speaker on the step card, for somebody who cannot read the screen. It
+     is a switch, not a trigger: one press turns the voice on and every card
+     from then on is read as it comes, until it is pressed again. Pressing it
+     for each turn is exactly the thing somebody who cannot see the screen
+     cannot easily do -- they would have to find the button again every time.
+
+     The setting is remembered, like the way up. Somebody who needs the voice
+     needs it on every visit and should not have to switch it on twice.
 
      This button was here once and was taken out for being in the way -- it sat
      between Back and Next and took a fifth of the row from the two buttons
@@ -369,7 +377,31 @@ var Nav = (function () {
      has rather than staying silent. Where the phone cannot speak at all the
      button is not drawn, so nobody presses a dead control. */
 
+  var SPEAK_KEY = 'wayfinder-speak';
+  var speakOn = false;
   var speakBtn = null;
+
+  function loadSpeak() {
+    try { speakOn = localStorage.getItem(SPEAK_KEY) === '1'; } catch (e) { speakOn = false; }
+  }
+
+  function setSpeak(on) {
+    speakOn = !!on;
+    try { localStorage.setItem(SPEAK_KEY, speakOn ? '1' : '0'); } catch (e) {}
+    syncSpeakBtn();
+    // Turning it on reads the card they are on, so the press is answered at
+    // once rather than staying silent until the next one.
+    if (speakOn) speakCurrent(); else stopSpeaking();
+  }
+
+  function syncSpeakBtn() {
+    if (!speakBtn) return;
+    speakBtn.classList.toggle('on', speakOn);
+    var label = I18N.t(speakOn ? 'voiceOff' : 'voiceOn');
+    speakBtn.title = label;
+    speakBtn.setAttribute('aria-label', label);
+    speakBtn.setAttribute('aria-pressed', speakOn ? 'true' : 'false');
+  }
 
   function canSpeak() {
     return typeof window !== 'undefined' &&
@@ -392,15 +424,9 @@ var Nav = (function () {
     return exact || base || null;
   }
 
-  function markSpeaking(on) {
-    if (!speakBtn) return;
-    speakBtn.classList.toggle('speaking', !!on);
-  }
-
   function stopSpeaking() {
     if (!canSpeak()) return;
     try { speechSynthesis.cancel(); } catch (e) { /* nothing to stop */ }
-    markSpeaking(false);
   }
 
   function speakCurrent() {
@@ -408,25 +434,15 @@ var Nav = (function () {
     var s = steps[idx];
     var text = [s.title, s.meta, s.detail].filter(Boolean).join('. ');
     if (!text) return;
-    var talking = false;
-    try { talking = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {}
-    stopSpeaking();
-    // Pressing it again stops it. Somebody who cannot see the screen should
-    // not have to sit through a sentence they have already heard.
-    if (talking) return;
+    stopSpeaking();              // never read one card over another
     try {
       var u = new SpeechSynthesisUtterance(text);
       u.lang = I18N.speechLang();
       var v = voiceFor(u.lang);
       if (v) u.voice = v;
       u.rate = 0.92;
-      u.onend = function () { markSpeaking(false); };
-      u.onerror = function () { markSpeaking(false); };
       speechSynthesis.speak(u);
-      markSpeaking(true);
-    } catch (err) {
-      markSpeaking(false);       // no voices installed; the text is on screen
-    }
+    } catch (err) { /* no voices installed; the text is on screen anyway */ }
   }
 
   /* ---------- rendering ---------- */
@@ -542,9 +558,8 @@ var Nav = (function () {
       speakBtn.type = 'button';
       speakBtn.className = 'speakBtn';
       speakBtn.textContent = '🔊';
-      speakBtn.title = I18N.t('readAloud');
-      speakBtn.setAttribute('aria-label', I18N.t('readAloud'));
-      speakBtn.addEventListener('click', speakCurrent);
+      speakBtn.addEventListener('click', function () { setSpeak(!speakOn); });
+      syncSpeakBtn();
       card.appendChild(speakBtn);
     }
     sheet.appendChild(card);
@@ -584,6 +599,7 @@ var Nav = (function () {
       sheet = document.getElementById('sheet');
       wayBtn = document.getElementById('wayBtn');
       loadWay();
+      loadSpeak();
       if (wayBtn) wayBtn.addEventListener('click', function () { setWay(nextWay(way).id); });
       syncWayBtn();
       Picker.init();
