@@ -91,6 +91,7 @@ var Graph = (function () {
      it is a wall, and no amount of weighting says that honestly. */
   function adjacency(building, opts) {
     var allow = opts && opts.allow;
+    var staff = !!(opts && opts.staff);
     var nodes = byId(building);
     var adj = {};
     building.nodes.forEach(function (n) { adj[n.id] = []; });
@@ -118,6 +119,16 @@ var Graph = (function () {
           var fa = floorOf(building, a.floor), fb = floorOf(building, b.floor);
           if (!fa || !fb) continue;
           if (allow && !allow[verticalKind(a, b)]) continue;
+          /* A service lift is for trolleys and goods. Nobody is routed
+             through one, staff included, so this gate comes first and takes
+             no account of who is walking. */
+          if (a.service || b.service) continue;
+          /* A lift marked staff is the hospital's, not the public's. Patients
+             are never routed through one -- which is the default, so somebody
+             who has set nothing is never sent to a door that will not open
+             for them. It gates the ride between floors only: walking past a
+             staff lift, or through the lobby it stands in, is untouched. */
+          if (!staff && (a.staff || b.staff)) continue;
           var levels = Math.abs((fa.level || 0) - (fb.level || 0)) || 1;
           var cost = verticalCost(a, b, levels);
           adj[a.id].push({ to: b.id, cost: cost, vertical: true });

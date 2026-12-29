@@ -709,7 +709,8 @@ var MapView = (function () {
       if (ids.length === 2) {
         drag = null;
         gesture = { pinch: true, d0: pointerDistance(),
-                    a0: pointerAngle(), rot0: rot, twisting: false };
+                    a0: pointerAngle(), rot0: rot, twisting: false,
+                    mid: pointerMid(), n: ids.length };
         return;
       }
       // Let the survey tools claim this press: move a point, resize a room box,
@@ -729,22 +730,19 @@ var MapView = (function () {
 
       var ids = Object.keys(pointers);
       if (ids.length >= 2 && gesture && gesture.pinch) {
-        var mid = pointerMid();
-        var d = pointerDistance();
-        if (d > 0 && gesture.d0 > 0) {
-          var u = toUser(mid.x, mid.y);
-          zoomAt(u.x, u.y, gesture.d0 / d);   // fingers apart -> factor < 1 -> zoom in
-          gesture.d0 = d;
+        /* Both fingers report separately, and acting on each report in turn
+           means acting on a half-moved hand: the gap between them appears to
+           shrink and grow every step, so the pinch zooms out and back in
+           around a midpoint that is itself travelling, and the two shifts do
+           not cancel. A straight two-finger slide came out about 85% of the
+           way with the zoom flickering 12% either side of itself.
+
+           So the hand is read once a frame, by which time both fingers have
+           had their say. */
+        if (!gesture.queued) {
+          gesture.queued = true;
+          requestAnimationFrame(applyPinch);
         }
-        /* Two fingers pinch and twist at once, and a pinch is never quite
-           clean -- the hand rolls a little every time. So the twist has to
-           earn its start: nothing turns until the fingers have gone round
-           TWIST_START degrees, and from then on it tracks the total turn
-           since the fingers went down rather than accumulating each move,
-           which would drift. */
-        var turned = angleDelta(pointerAngle(), gesture.a0);
-        if (!gesture.twisting && Math.abs(turned) >= TWIST_START) gesture.twisting = true;
-        if (gesture.twisting) rotateAbout(mid.x, mid.y, gesture.rot0 + turned);
         return;
       }
 
@@ -808,6 +806,50 @@ var MapView = (function () {
 
     window.addEventListener('resize', reframe);
     if (window.ResizeObserver) new ResizeObserver(reframe).observe(wrap);
+  }
+
+  /* Zoom, turn and slide, all from where the two fingers are right now. */
+  function applyPinch() {
+    if (!gesture || !gesture.pinch) return;
+    gesture.queued = false;
+    var ids = Object.keys(pointers);
+    if (ids.length < 2) return;
+
+    var mid = pointerMid();
+    /* Two fingers sliding together carry the map with them. Pinching holds
+       the point between them still while the scale changes, and twisting
+       holds it still while the angle changes -- both anchor on that point,
+       neither moves it, so without this a whole hand sliding across the glass
+       did nothing. Counted only while the same number of fingers is down: a
+       third landing moves the midpoint a long way at once, and that is not a
+       drag. */
+    if (gesture.mid && gesture.n === ids.length) {
+      var mdx = mid.x - gesture.mid.x, mdy = mid.y - gesture.mid.y;
+      if (mdx || mdy) {
+        framing = null;
+        vb.x -= mdx * unit();
+        vb.y -= mdy * unit();
+        applyViewBox();
+      }
+    }
+    gesture.mid = mid;
+    gesture.n = ids.length;
+
+    var d = pointerDistance();
+    if (d > 0 && gesture.d0 > 0) {
+      var u = toUser(mid.x, mid.y);
+      zoomAt(u.x, u.y, gesture.d0 / d);   // fingers apart -> factor < 1 -> zoom in
+      gesture.d0 = d;
+    }
+
+    /* A pinch is never quite clean -- the hand rolls a little every time. So
+       the twist has to earn its start: nothing turns until the fingers have
+       gone round TWIST_START degrees, and from then it tracks the total turn
+       since they went down rather than adding up each move, which would
+       drift. */
+    var turned = angleDelta(pointerAngle(), gesture.a0);
+    if (!gesture.twisting && Math.abs(turned) >= TWIST_START) gesture.twisting = true;
+    if (gesture.twisting) rotateAbout(mid.x, mid.y, gesture.rot0 + turned);
   }
 
   function pointerDistance() {

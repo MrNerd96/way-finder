@@ -146,7 +146,7 @@ var Picker = (function () {
 })();
 
 var Nav = (function () {
-  var sheet, wayBtn;
+  var sheet, wayBtn, whoBtn;
   var startId = null, destId = null;
   var destService = null;     // the one of several behind that door they asked for
   var path = null, steps = null, idx = 0;
@@ -173,6 +173,17 @@ var Nav = (function () {
     { id: 'steps', icon: '🪜', allow: { stair: true } },
     { id: 'ramp',  icon: '♿', allow: { ramp: true } }
   ];
+  /* Who is walking. The hospital's lifts are not the public's: the ones by
+     the north stair are staff lifts, and a patient sent to one stands in
+     front of a door that will not open. Patient is the default and the
+     safe answer -- somebody who has set nothing is never routed through a
+     staff lift -- and a doctor sets this once and it is remembered.
+
+     It gates the ride between floors only. Nobody is stopped from walking
+     past a staff lift or through the lobby it stands in. */
+  var WHO_KEY = 'wayfinder-who';
+  var isStaff = false;
+
   var way = 'lift';
   var wayDenied = false;          // asked one way, and there was no route that way
 
@@ -184,6 +195,39 @@ var Nav = (function () {
   function nextWay(id) {
     for (var i = 0; i < WAYS.length; i++) if (WAYS[i].id === id) return WAYS[(i + 1) % WAYS.length];
     return WAYS[0];
+  }
+
+  function loadWho() {
+    try { isStaff = localStorage.getItem(WHO_KEY) === 'staff'; } catch (e) { isStaff = false; }
+  }
+
+  function setWho(staff) {
+    if (!!staff === isStaff) return;
+    isStaff = !!staff;
+    try { localStorage.setItem(WHO_KEY, isStaff ? 'staff' : 'patient'); } catch (e) {}
+    syncWhoBtn();
+    if (!(steps && steps.length)) return;
+    // Same bargain as the way up: re-plan from where they stand, not from
+    // the top of the walk.
+    var note = rerouteFromHere();
+    if (note === null) computeRoute();
+    else App.toast(I18N.t(isStaff ? 'who_staff' : 'who_patient'));
+  }
+
+  function syncWhoBtn() {
+    if (!whoBtn) return;
+    whoBtn.innerHTML = '';
+    whoBtn.classList.toggle('staff', isStaff);
+    var ico = document.createElement('span');
+    ico.className = 'ico';
+    ico.textContent = isStaff ? '🩺' : '🧍';
+    var label = document.createElement('b');
+    label.textContent = I18N.t(isStaff ? 'who_staff' : 'who_patient');
+    whoBtn.appendChild(ico);
+    whoBtn.appendChild(label);
+    whoBtn.title = I18N.t('whoAmI');
+    whoBtn.setAttribute('aria-label', I18N.t('whoAmI') + ': ' + label.textContent);
+    whoBtn.setAttribute('aria-pressed', isStaff ? 'true' : 'false');
   }
 
   function loadWay() {
@@ -223,12 +267,12 @@ var Nav = (function () {
     if (here >= path.length - 1) return nowBy;     // on the arrival card: nothing left to plan
 
     var allow = wayOf(way).allow;
-    var tail = Graph.route(b(), path[here].id, destId, { allow: allow });
+    var tail = Graph.route(b(), path[here].id, destId, { allow: allow, staff: isStaff });
     var denied = false;
     if (!tail && allow) {
       // Same bargain as at the start: show the one way on there is, and say
       // plainly that it is not the way they just asked for.
-      tail = Graph.route(b(), path[here].id, destId);
+      tail = Graph.route(b(), path[here].id, destId, { staff: isStaff });
       denied = !!tail;
     }
     if (!tail) return nowBy;                       // no way on at all; leave the walk alone
@@ -308,12 +352,12 @@ var Nav = (function () {
     if (startId === destId) { App.toast(I18N.t('samePlace')); return; }
     wayDenied = false;
     var allow = wayOf(way).allow;
-    path = Graph.route(b(), startId, destId, { allow: allow });
+    path = Graph.route(b(), startId, destId, { allow: allow, staff: isStaff });
     if (!path && allow) {
       /* There is no way there the way they asked. Saying "no path" would be a
          half-truth and leaves them nowhere; show the one route there is and
          say plainly that it is not the way they chose, so it is their call. */
-      path = Graph.route(b(), startId, destId);
+      path = Graph.route(b(), startId, destId, { staff: isStaff });
       wayDenied = !!path;
       if (path) App.toast(I18N.t('noSuchWay'));
     }
@@ -449,6 +493,7 @@ var Nav = (function () {
 
   function render() {
     syncWayBtn();
+    syncWhoBtn();
     sheet.innerHTML = '';
     if (steps && steps.length) renderStep();
     else renderChooser();
@@ -599,8 +644,12 @@ var Nav = (function () {
       sheet = document.getElementById('sheet');
       wayBtn = document.getElementById('wayBtn');
       loadWay();
+      loadWho();
       loadSpeak();
       if (wayBtn) wayBtn.addEventListener('click', function () { setWay(nextWay(way).id); });
+      whoBtn = document.getElementById('whoBtn');
+      if (whoBtn) whoBtn.addEventListener('click', function () { setWho(!isStaff); });
+      syncWhoBtn();
       syncWayBtn();
       Picker.init();
     },

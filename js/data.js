@@ -16,6 +16,16 @@
    south. Sorted north to south they take those names, and the same name on
    all five floors. The staircase names were already distinct and are left
    alone.
+   Then every lift was marked patient or staff. Lifts 1 to 6 -- the east
+   bank, beside the ramp -- are the patients'; Lifts 7 to 10 and the two by
+   the north-east stair that carry no number are staff. 30 each. The rule is
+   the numbering, and it agrees with the geometry on every floor: no lift
+   marked for patients sits in the north bank, and none marked staff sits in
+   the east.
+   The pair by the north-east stair carry no number because they are not for
+   people to ride: they are the service lifts, for trolleys and goods, and no
+   route uses them -- staff included. They keep the staff mark as well, so
+   they could never read as a patient lift if the service gate ever went.
    Survey mode can read this back in through Import. */
 var APP_TITLE = "Way Finder";
 
@@ -386,7 +396,9 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
-      "canStart": true
+      "canStart": true,
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-2",
@@ -400,7 +412,9 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-3",
@@ -2578,7 +2592,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 10",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-171",
@@ -2593,7 +2608,8 @@ var SEED_BUILDING = {
       "room": "Lift 7",
       "landmark": "The lift lobby at the north-west end",
       "shaft": "",
-      "canStart": true
+      "canStart": true,
+      "staff": true
     },
     {
       "id": "r-172",
@@ -2607,7 +2623,9 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-173",
@@ -2621,7 +2639,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 9",
       "landmark": "",
-      "shaft": "opd-lift-nw"
+      "shaft": "opd-lift-nw",
+      "staff": true
     },
     {
       "id": "r-174",
@@ -2635,7 +2654,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 8",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-175",
@@ -2650,7 +2670,9 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
-      "canStart": true
+      "canStart": true,
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-176",
@@ -3495,7 +3517,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 7",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-239",
@@ -3509,7 +3532,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 10",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-240",
@@ -3524,7 +3548,9 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
-      "canStart": true
+      "canStart": true,
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-241",
@@ -3538,7 +3564,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 8",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-242",
@@ -3553,7 +3580,8 @@ var SEED_BUILDING = {
       "room": "Lift 9",
       "landmark": "The lift lobby at the north-west end",
       "shaft": "opd-lift-nw",
-      "canStart": true
+      "canStart": true,
+      "staff": true
     },
     {
       "id": "r-243",
@@ -3567,7 +3595,9 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-244",
@@ -4363,7 +4393,8 @@ var SEED_BUILDING = {
       "h": 0.020514795906689157,
       "room": "Lift 10",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-263",
@@ -6786,7 +6817,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "room": "Lift 10",
       "landmark": "",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "r-362",
@@ -6801,7 +6833,9 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "The lift lobby at the north-east end",
       "shaft": "opd-lift-ne",
-      "canStart": true
+      "canStart": true,
+      "staff": true,
+      "service": true
     },
     {
       "id": "r-366",
@@ -7678,7 +7712,8 @@ var SEED_BUILDING = {
       "h": 0.020514795906689157,
       "shaft": "opd-lift-nw",
       "canStart": true,
-      "room": "Lift 9"
+      "room": "Lift 9",
+      "staff": true
     },
     {
       "id": "p-105",
@@ -7691,7 +7726,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.026769764460284007,
       "h": 0.020514795906689157,
-      "room": "Lift 7"
+      "room": "Lift 7",
+      "staff": true
     },
     {
       "id": "p-106",
@@ -7704,7 +7740,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.026769764460284007,
       "h": 0.020514795906689157,
-      "room": "Lift 8"
+      "room": "Lift 8",
+      "staff": true
     },
     {
       "id": "p-107",
@@ -7717,7 +7754,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.0341,
       "h": 0.0241,
-      "room": "Lift 10"
+      "room": "Lift 10",
+      "staff": true
     },
     {
       "id": "p-108",
@@ -7732,7 +7770,8 @@ var SEED_BUILDING = {
       "h": 0.0241,
       "shaft": "opd-lift-nw",
       "canStart": true,
-      "room": "Lift 9"
+      "room": "Lift 9",
+      "staff": true
     },
     {
       "id": "p-109",
@@ -7745,7 +7784,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.0341,
       "h": 0.0241,
-      "room": "Lift 7"
+      "room": "Lift 7",
+      "staff": true
     },
     {
       "id": "p-110",
@@ -7758,7 +7798,8 @@ var SEED_BUILDING = {
       "aliases": [],
       "w": 0.0341,
       "h": 0.0241,
-      "room": "Lift 8"
+      "room": "Lift 8",
+      "staff": true
     },
     {
       "id": "p-111",
@@ -7770,7 +7811,9 @@ var SEED_BUILDING = {
       "landmark": "",
       "aliases": [],
       "w": 0.03430655384630832,
-      "h": 0.028453373494499924
+      "h": 0.028453373494499924,
+      "staff": true,
+      "service": true
     },
     {
       "id": "p-112",
@@ -7784,7 +7827,9 @@ var SEED_BUILDING = {
       "w": 0.032395354629286055,
       "h": 0.028784891492323703,
       "shaft": "opd-lift-ne",
-      "canStart": true
+      "canStart": true,
+      "staff": true,
+      "service": true
     },
     {
       "id": "p-113",
@@ -7879,7 +7924,8 @@ var SEED_BUILDING = {
       "w": 0.02606375670517147,
       "h": 0.021612464479093083,
       "room": "Lift 9",
-      "shaft": "opd-lift-nw"
+      "shaft": "opd-lift-nw",
+      "staff": true
     },
     {
       "id": "p-120",
@@ -7893,7 +7939,8 @@ var SEED_BUILDING = {
       "w": 0.02695088359617198,
       "h": 0.022088652374114545,
       "room": "Lift 7",
-      "shaft": ""
+      "shaft": "",
+      "staff": true
     },
     {
       "id": "p-121",
@@ -7908,7 +7955,8 @@ var SEED_BUILDING = {
       "h": 0.020956402324050633,
       "shaft": "",
       "canStart": true,
-      "room": "Lift 8"
+      "room": "Lift 8",
+      "staff": true
     },
     {
       "id": "p-122",
@@ -7920,7 +7968,9 @@ var SEED_BUILDING = {
       "landmark": "",
       "aliases": [],
       "w": 0.02688832801216201,
-      "h": 0.02419200858391965
+      "h": 0.02419200858391965,
+      "staff": true,
+      "service": true
     },
     {
       "id": "p-123",
