@@ -120,6 +120,7 @@ button { font: inherit; cursor: pointer; border-radius: 10px; border: none; }
 .node.junction { fill: #eef2f0; stroke: #94a3a0; }
 /* The two places a first-time visitor looks for before anything else. */
 .node.counter { fill: #fff3bf; stroke: #e8590c; }
+.roomBox.counter { fill: rgba(255, 243, 191, .55); stroke: #e8590c; }
 .node.sel { stroke: var(--route); }
 
 /* Rooms are footprints, not dots: a translucent box over the plan so you can

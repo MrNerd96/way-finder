@@ -10021,8 +10021,8 @@ var SEED_BUILDING = {
     {
       "id": "g-registration",
       "floor": "opd-g",
-      "x": 0.778,
-      "y": 0.389,
+      "x": 0.6015,
+      "y": 0.446,
       "kind": "counter",
       "name": "Registration desk",
       "name_te": "రిజిస్ట్రేషన్ కౌంటర్",
@@ -10034,12 +10034,14 @@ var SEED_BUILDING = {
         "Enquiry"
       ],
       "room": "",
-      "landmark": "The registration desk in the east block",
+      "landmark": "The registration hall",
       "shaft": "",
       "canStart": true,
       "short": "Registration",
       "short_te": "రిజిస్ట్రేషన్",
-      "short_hi": "पंजीकरण"
+      "short_hi": "पंजीकरण",
+      "w": 0.097,
+      "h": 0.492
     }
   ],
   "edges": [
@@ -12797,7 +12799,7 @@ var SEED_BUILDING = {
     ],
     [
       "g-registration",
-      "p-215"
+      "p-216"
     ]
   ]
 };

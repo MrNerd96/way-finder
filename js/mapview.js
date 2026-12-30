@@ -78,7 +78,7 @@ var MapView = (function () {
      A ramp is the clearest case of all -- it is drawn as long runs and
      landings, and a dot in the middle of one says nothing about which way it
      goes. */
-  var BOXED = { room: true, lift: true, stair: true, ramp: true };
+  var BOXED = { room: true, lift: true, stair: true, ramp: true, counter: true };
 
   function hasBox(n) { return BOXED[n.kind] === true; }
 
@@ -494,7 +494,7 @@ var MapView = (function () {
       if (!text && surveying && hasBox(n)) text = n.name || '?';
       if (!text) return;
       if (text.length > 14) text = text.slice(0, 13) + '…';
-      if (hasBox(n)) {
+      if (hasBox(n) && !LANDMARK[n.kind]) {
         // Sit the label inside the box, shrinking it to suit -- but never
         // below MIN_LABEL_PX, because a shrunken number is a smudge and the
         // number is the whole point of the label.
@@ -527,7 +527,8 @@ var MapView = (function () {
       // LIFT and STAIR hang off a circle with no box to bound them, so there
       // is nothing to fit them against. They keep a zoom gate of their own
       // rather than crowding a view of the whole floor.
-      var off = (LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r) + px(4);
+      var off = (hasBox(n) ? boxOf(n).h / 2
+                           : (LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r)) + px(4);
       /* The zoom gate exists because 381 room numbers at once is a mess. There
          are three landmarks, and they are what a patient looking at the whole
          floor is trying to find, so they say their name at every zoom. */
