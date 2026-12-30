@@ -528,7 +528,12 @@ var MapView = (function () {
       // is nothing to fit them against. They keep a zoom gate of their own
       // rather than crowding a view of the whole floor.
       var off = (LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r) + px(4);
-      if (surveying || vb.w <= 0.75) drawLabel(text, n.x, n.y - off, fs, false);
+      /* The zoom gate exists because 381 room numbers at once is a mess. There
+         are three landmarks, and they are what a patient looking at the whole
+         floor is trying to find, so they say their name at every zoom. */
+      if (surveying || vb.w <= 0.75 || LANDMARK[n.kind]) {
+        drawLabel(text, n.x, n.y - off, fs, false);
+      }
     });
 
     if (showHandles) {
