@@ -141,12 +141,14 @@ var MapView = (function () {
      the phone this was written for. Painting the halo first as its own
      stroke-only text, then the ink on top, is the same picture with nothing
      left to support. */
-  function drawLabel(text, x, y, size, centred, squeezeTo) {
+  function drawLabel(text, x, y, size, centred, squeezeTo, angle) {
     var common = { x: x, y: y, 'text-anchor': 'middle', 'font-size': size };
     if (centred) common['dominant-baseline'] = 'central';
     // Turned back by however far the plan was turned, about the label's own
     // anchor, so it stays where it belongs and stays the right way up.
-    if (rot) common.transform = 'rotate(' + (-rot) + ' ' + x + ' ' + y + ')';
+    // An explicit angle overrides that, for a label that follows a shape.
+    var turn = (angle == null) ? -rot : angle;
+    if (turn) common.transform = 'rotate(' + turn + ' ' + x + ' ' + y + ')';
     /* spacingAndGlyphs narrows the letters themselves, not just the gaps
        between them -- with three digits and no spaces there is nothing in the
        gaps to take. Both copies get the same value, so the halo stays behind
@@ -177,6 +179,19 @@ var MapView = (function () {
     ink.style.stroke = 'none';
     ink.textContent = text;
     layers.labels.appendChild(ink);
+  }
+
+
+  /* A name inside a long narrow box has to run along it; written across, it
+     is squeezed to the short side and drops under the legibility floor, which
+     is how you get a box with nothing in it. The angle is worked out in screen
+     terms so the word is never upside down -- and because the plan's own turn
+     is part of that sum, the word reads straight when the long side happens to
+     lie across the screen. */
+  function alongBox(b) {
+    var screenDeg = (((rot + 90) % 360) + 360) % 360;
+    if (screenDeg > 90 && screenDeg <= 270) screenDeg -= 180;
+    return screenDeg - rot;
   }
 
   function boxOf(n) {
@@ -494,7 +509,22 @@ var MapView = (function () {
       if (!text && surveying && hasBox(n)) text = n.name || '?';
       if (!text) return;
       if (text.length > 14) text = text.slice(0, 13) + '…';
-      if (hasBox(n) && !LANDMARK[n.kind]) {
+      if (hasBox(n) && LANDMARK[n.kind]) {
+        var lb = boxOf(n);
+        var along = lb.h > lb.w * 1.5;          // tall and narrow: run with it
+        var span = (along ? lb.h : lb.w) * GUTTER;
+        var thick = along ? lb.w : lb.h;
+        var lfit = Math.min(thick * 0.6, span / (text.length * CHAR_EM));
+        if (lfit >= minPx || surveying) {
+          drawLabel(text, n.x, n.y, Math.min(fs, lfit), true, 0,
+                    along ? alongBox(lb) : -rot);
+        } else {
+          // Too small to sit inside: say it above the box rather than not say it.
+          drawLabel(text, n.x, n.y - lb.h / 2 - px(4), fs, false);
+        }
+        return;
+      }
+      if (hasBox(n)) {
         // Sit the label inside the box, shrinking it to suit -- but never
         // below MIN_LABEL_PX, because a shrunken number is a smudge and the
         // number is the whole point of the label.
@@ -527,8 +557,7 @@ var MapView = (function () {
       // LIFT and STAIR hang off a circle with no box to bound them, so there
       // is nothing to fit them against. They keep a zoom gate of their own
       // rather than crowding a view of the whole floor.
-      var off = (hasBox(n) ? boxOf(n).h / 2
-                           : (LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r)) + px(4);
+      var off = (LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r) + px(4);
       /* The zoom gate exists because 381 room numbers at once is a mess. There
          are three landmarks, and they are what a patient looking at the whole
          floor is trying to find, so they say their name at every zoom. */
