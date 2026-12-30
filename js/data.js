@@ -35,6 +35,12 @@
    because the hospital says so, not because the measuring said so. That
    leaves patients the two east block stairs, which run the full height of
    the building and reach everything between them.
+   The entrance and the registration desk were both marked on a photo of the
+   app with the map turned a quarter turn, ramps along the top. Read back
+   through that turn the circle lands 2 m from p-221, where the entrance
+   corridor meets the east side, and the writing 1 m from p-215, in the east
+   block lift lobby. Both carry a short name per language for the map label,
+   because "ENTRANCE" on both doors would tell a patient nothing.
    Survey mode can read this back in through Import. */
 var APP_TITLE = "Way Finder";
 
@@ -6593,7 +6599,10 @@ var SEED_BUILDING = {
       "landmark": "The OPD imaging entrance, on the west side",
       "canStart": true,
       "seed": true,
-      "aliases": []
+      "aliases": [],
+      "short": "Imaging entry",
+      "short_te": "ఇమేజింగ్",
+      "short_hi": "इमेजिंग द्वार"
     },
     {
       "id": "g-c-nw",
@@ -9985,6 +9994,52 @@ var SEED_BUILDING = {
       "room": "",
       "landmark": "",
       "shaft": ""
+    },
+    {
+      "id": "g-entrance",
+      "floor": "opd-g",
+      "x": 0.904,
+      "y": 0.701,
+      "kind": "entrance",
+      "name": "Entrance",
+      "name_te": "ప్రవేశ ద్వారం",
+      "name_hi": "प्रवेश द्वार",
+      "aliases": [
+        "Main entrance",
+        "Entry",
+        "Main gate",
+        "Front door"
+      ],
+      "room": "",
+      "landmark": "The entrance on the east side",
+      "shaft": "",
+      "canStart": true,
+      "short": "Entrance",
+      "short_te": "ప్రవేశం",
+      "short_hi": "प्रवेश"
+    },
+    {
+      "id": "g-registration",
+      "floor": "opd-g",
+      "x": 0.778,
+      "y": 0.389,
+      "kind": "counter",
+      "name": "Registration desk",
+      "name_te": "రిజిస్ట్రేషన్ కౌంటర్",
+      "name_hi": "पंजीकरण काउंटर",
+      "aliases": [
+        "Registration",
+        "Reception",
+        "Front desk",
+        "Enquiry"
+      ],
+      "room": "",
+      "landmark": "The registration desk in the east block",
+      "shaft": "",
+      "canStart": true,
+      "short": "Registration",
+      "short_te": "రిజిస్ట్రేషన్",
+      "short_hi": "पंजीकरण"
     }
   ],
   "edges": [
@@ -12735,6 +12790,14 @@ var SEED_BUILDING = {
     [
       "r-249",
       "g-s-wc-f"
+    ],
+    [
+      "g-entrance",
+      "p-221"
+    ],
+    [
+      "g-registration",
+      "p-215"
     ]
   ]
 };

@@ -82,6 +82,15 @@ var MapView = (function () {
 
   function hasBox(n) { return BOXED[n.kind] === true; }
 
+  /* A landmark says its own short name, not its kind: the ground floor has two
+     doors, and "ENTRANCE" on both tells a patient nothing. Falls back to the
+     full name, which the caller truncates. */
+  function shortName(n) {
+    var lang = I18N.get();
+    return (lang !== 'en' && n['short_' + lang]) || n.short ||
+           (lang !== 'en' && n['name_' + lang]) || n.name || '';
+  }
+
   /* Label sizing. The white halo behind a label is a stroke centred on the
      glyph, so half of it eats into the letter itself: much past 0.16em and a
      bold digit fills in and the number reads as a blob. MIN_LABEL_PX is the
@@ -444,6 +453,11 @@ var MapView = (function () {
     var r = dotRadius(), sw = px(2.4), selW = px(4);
     // The outline has to shrink with the dot, or a small dot is all outline.
     var dotSw = Math.min(sw, r * 0.3), dotSelW = Math.min(selW, r * 0.5);
+    /* The entrance and the registration desk are what a patient who has never
+       been here looks for first, and a corridor-sized dot among three hundred
+       other corridor dots is not findable by eye. Give them a dot half again
+       as big, floored so they stay visible zoomed out. */
+    var LANDMARK = { entrance: true, counter: true };
     nodes.forEach(function (n) {
       var picked = (n.id === selection || n.id === linkAnchor);
       if (hasBox(n)) {
@@ -455,10 +469,11 @@ var MapView = (function () {
         }));
         return;
       }
+      var nr = LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r;
       layers.nodes.appendChild(el('circle', {
         class: 'node ' + n.kind + (picked ? ' sel' : ''),
-        cx: n.x, cy: n.y, r: r,
-        'stroke-width': picked ? dotSelW : dotSw
+        cx: n.x, cy: n.y, r: nr,
+        'stroke-width': picked ? Math.min(selW, nr * 0.5) : Math.min(sw, nr * 0.3)
       }));
     });
 
@@ -474,7 +489,8 @@ var MapView = (function () {
     var minPx = px(MIN_LABEL_PX);
     var surveying = mode === 'survey';
     nodes.forEach(function (n) {
-      var text = n.room || { lift: 'LIFT', stair: 'STAIR', ramp: 'RAMP' }[n.kind] || '';
+      var text = n.room || (LANDMARK[n.kind] ? shortName(n) : '')
+                        || { lift: 'LIFT', stair: 'STAIR', ramp: 'RAMP' }[n.kind] || '';
       if (!text && surveying && hasBox(n)) text = n.name || '?';
       if (!text) return;
       if (text.length > 14) text = text.slice(0, 13) + '…';
@@ -511,7 +527,8 @@ var MapView = (function () {
       // LIFT and STAIR hang off a circle with no box to bound them, so there
       // is nothing to fit them against. They keep a zoom gate of their own
       // rather than crowding a view of the whole floor.
-      if (surveying || vb.w <= 0.75) drawLabel(text, n.x, n.y - r - px(4), fs, false);
+      var off = (LANDMARK[n.kind] ? Math.max(r * 1.5, px(5)) : r) + px(4);
+      if (surveying || vb.w <= 0.75) drawLabel(text, n.x, n.y - off, fs, false);
     });
 
     if (showHandles) {
