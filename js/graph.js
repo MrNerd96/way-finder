@@ -412,7 +412,16 @@ var Graph = (function () {
     var pool = building.nodes.filter(filterFn);
     var query = unpad((q || '').trim().toLowerCase());
     if (!query) {
+      /* The list you get before typing anything opens on 300-odd rooms in
+         number order, which is the right answer for someone who has a room
+         number off the board and the wrong one for someone who has just
+         walked in. A pinned place sits above that, in the order the pin
+         gives. Typing still scores normally: asking for 401 should not be
+         answered with the front door. */
       return pool.sort(function (a, b) {
+        if ((a.pin || 0) !== (b.pin || 0)) {
+          return (a.pin || 1e9) - (b.pin || 1e9);
+        }
         return (a.room || a.name || '').localeCompare(b.room || b.name || '');
       }).slice(0, 200).map(function (n) { return { node: n, service: null }; });
     }
@@ -465,6 +474,10 @@ var Graph = (function () {
     isDestination: isDestination,
     isStartPoint: isStartPoint,
     placeName: placeName,
+    /* The bare name in the reader's language, without the room number
+       placeName puts in front of it. The picker builds its own rows and needs
+       the parts, not the finished string. */
+    nameOf: function (n) { return n ? loc(n, 'name') : ''; },
     labelWith: labelWith,
     floorName: floorName,
     floorOf: floorOf

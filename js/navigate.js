@@ -24,7 +24,7 @@ var Picker = (function () {
        number on all five floors; the toilets and the ramps carry the same name
        rather than a number and repeat just as badly. Either way the reader is
        choosing between rows that read alike. */
-    function labelOf(n) { return n.room || n.name || ''; }
+    function labelOf(n) { return n.room || Graph.nameOf(n) || ''; }
     var shared = {};
     results.forEach(function (h) {
       var k = labelOf(h.node);
@@ -57,15 +57,16 @@ var Picker = (function () {
         // nobody walks off expecting the only thing they happened to read.
         if (n.services && n.services.length > 1) bits.push(n.services.join(' · '));
         else if (n.aliases && n.aliases.length) bits.push(n.aliases.join(', '));
-        if (n.name) bits.splice(1, 0, n.name);
+        var nmLoc = Graph.nameOf(n);
+        if (nmLoc) bits.splice(1, 0, nmLoc);
         /* The heading is whatever tells this row apart from the others. A room
            number belongs to one door, so its name is the heading and the floor
            is context underneath. A lift number belongs to five -- one per floor
            -- so there the floor IS the choice being made and it leads, with the
            lobby name, where there is one, dropping underneath. */
         var repeats = shared[labelOf(n)] > 1;
-        strong.textContent = repeats ? bits.shift() : (n.name || bits.shift());
-        if (!repeats && n.name) bits.splice(bits.indexOf(n.name), 1);
+        strong.textContent = repeats ? bits.shift() : (nmLoc || bits.shift());
+        if (!repeats && nmLoc) bits.splice(bits.indexOf(nmLoc), 1);
       }
       small.textContent = bits.join(' · ');
       nm.appendChild(strong);

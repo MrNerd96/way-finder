@@ -10016,7 +10016,8 @@ var SEED_BUILDING = {
       "canStart": true,
       "short": "Entrance",
       "short_te": "ప్రవేశం",
-      "short_hi": "प्रवेश"
+      "short_hi": "प्रवेश",
+      "pin": 1
     },
     {
       "id": "g-registration",
@@ -10041,7 +10042,8 @@ var SEED_BUILDING = {
       "short_te": "రిజిస్ట్రేషన్",
       "short_hi": "पंजीकरण",
       "w": 0.097,
-      "h": 0.369
+      "h": 0.369,
+      "pin": 2
     }
   ],
   "edges": [
