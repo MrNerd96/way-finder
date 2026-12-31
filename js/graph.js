@@ -369,6 +369,13 @@ var Graph = (function () {
 
   /* --- search ------------------------------------------------------------ */
 
+  /* "Lift1" and "Lift 1" are the same request. A board prints "Lift 1", a
+     person types whichever is quicker, and on a phone keyboard that is
+     usually the one without the space. Squashing the separators out of both
+     sides makes the two agree. Hyphens, dots and slashes go the same way, so
+     "OPD-1" finds "OPD 1". */
+  function squash(s) { return s.replace(/[\s\-_.,/()]+/g, ''); }
+
   function haystack(n) {
     return [n.room || '', n.name || '', n.name_te || '', n.name_hi || '']
       .concat(n.aliases || []).concat(n.services || []).join(' ').toLowerCase();
@@ -425,6 +432,11 @@ var Graph = (function () {
         return (a.room || a.name || '').localeCompare(b.room || b.name || '');
       }).slice(0, 200).map(function (n) { return { node: n, service: null }; });
     }
+    /* The separators can be on either side: a board that prints "Lift 1"
+       against someone typing "Lift1", or the reverse. So the retry squashes
+       both, and is worth doing whenever anything is left to match on. */
+    var loose = squash(query);
+    var LOOSE = 1e6;                     // every loose match sorts after every exact one
     var scored = [];
     pool.forEach(function (n) {
       // A service the patient actually asked for wins over the room's own
@@ -432,15 +444,31 @@ var Graph = (function () {
       var hitService = false;
       (n.services || []).forEach(function (svc) {
         var at = svc.toLowerCase().indexOf(query);
-        if (at < 0) return;
+        if (at >= 0) {
+          hitService = true;
+          scored.push({ node: n, service: svc, s: at - (at === 0 ? 120 : 0) });
+          return;
+        }
+        if (!loose) return;
+        var la = squash(svc.toLowerCase()).indexOf(loose);
+        if (la < 0) return;
         hitService = true;
-        scored.push({ node: n, service: svc, s: at - (at === 0 ? 120 : 0) });
+        scored.push({ node: n, service: svc, s: la + LOOSE });
       });
       if (hitService) return;
 
       var hay = haystack(n);
       var idx = hay.indexOf(query);
-      if (idx < 0) return;
+      if (idx < 0) {
+        // Nothing matched as typed. Try again ignoring the separators, and
+        // rank every such match below every exact one, so a loose spelling
+        // never pushes aside the thing someone typed out in full.
+        if (!loose) return;
+        var li = squash(hay).indexOf(loose);
+        if (li < 0) return;
+        scored.push({ node: n, service: null, s: li + LOOSE });
+        return;
+      }
       var score = idx;
       if ((n.room || '').toLowerCase().indexOf(query) === 0) score -= 100;
       if ((n.name || '').toLowerCase().indexOf(query) === 0) score -= 50;
