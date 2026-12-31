@@ -210,9 +210,21 @@ var Nav = (function () {
     if (!(steps && steps.length)) return;
     // Same bargain as the way up: re-plan from where they stand, not from
     // the top of the walk.
+    var before = pathSig();
     var note = rerouteFromHere();
     if (note === null) computeRoute();
+    /* Half the time this changes nothing, and it is not a fault when it
+       doesn't: on one floor no lift or stair is involved at all, by ramp
+       there are no staff-only ramps to unlock, and across floors the
+       patient's way is often already the shortest. Switching and watching
+       the screen sit still reads as broken, so say that it is the answer. */
+    if (pathSig() === before) App.toast(I18N.t('sameWay'));
     else App.toast(I18N.t(isStaff ? 'who_staff' : 'who_patient'));
+  }
+
+  /* Enough of a route to tell whether re-planning actually moved it. */
+  function pathSig() {
+    return path ? path.map(function (n) { return n.id; }).join('>') : '';
   }
 
   function syncWhoBtn() {
