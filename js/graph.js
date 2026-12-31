@@ -99,6 +99,11 @@ var Graph = (function () {
     building.edges.forEach(function (e) {
       var a = nodes[e[0]], b = nodes[e[1]];
       if (!a || !b || a.floor !== b.floor) return;
+      /* A corridor the hospital keeps for its own. Unlike the lift gate this
+         one is about walking, not riding, so it takes the whole edge out for
+         a patient: a corridor you may not walk down is not a corridor you may
+         stand in the middle of either. Staff keep it. */
+      if (!staff && (a.staffWay || b.staffWay)) return;
       var d = metres(building, a, b);
       adj[a.id].push({ to: b.id, cost: d, vertical: false });
       adj[b.id].push({ to: a.id, cost: d, vertical: false });

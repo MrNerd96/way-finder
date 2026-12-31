@@ -177,7 +177,8 @@ var SEED_BUILDING = {
       "kind": "junction",
       "name": "North corridor (west end)",
       "seed": true,
-      "aliases": []
+      "aliases": [],
+      "staffWay": true
     },
     {
       "id": "f1-c-ne",
@@ -187,7 +188,8 @@ var SEED_BUILDING = {
       "kind": "junction",
       "name": "North corridor (east end)",
       "seed": true,
-      "aliases": []
+      "aliases": [],
+      "staffWay": true
     },
     {
       "id": "f1-c-1",
@@ -8596,7 +8598,8 @@ var SEED_BUILDING = {
       "y": 0.10853461706830435,
       "kind": "junction",
       "name": "",
-      "aliases": []
+      "aliases": [],
+      "staffWay": true
     },
     {
       "id": "p-177",
@@ -8605,7 +8608,8 @@ var SEED_BUILDING = {
       "y": 0.10905725697857185,
       "kind": "junction",
       "name": "",
-      "aliases": []
+      "aliases": [],
+      "staffWay": true
     },
     {
       "id": "p-178",
@@ -9079,7 +9083,8 @@ var SEED_BUILDING = {
       "y": 0.10863814783648774,
       "kind": "junction",
       "name": "",
-      "aliases": []
+      "aliases": [],
+      "staffWay": true
     },
     {
       "id": "p-230",
@@ -9088,7 +9093,8 @@ var SEED_BUILDING = {
       "y": 0.10860229224789403,
       "kind": "junction",
       "name": "",
-      "aliases": []
+      "aliases": [],
+      "staffWay": true
     },
     {
       "id": "p-231",
